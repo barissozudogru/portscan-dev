@@ -252,8 +252,7 @@ function parseSsOutput(output: string, filterFn: (port: number) => boolean): Por
     if (isNaN(port) || !filterFn(port)) continue;
 
     const userCol = parts.slice(5).join(" ");
-    const nameMatch = userCol.match(/\("([^"]+)"/);
-    const processName = nameMatch ? nameMatch[1] : "unknown";
+    const processNames = [...userCol.matchAll(/\("([^"]+)",pid=(\d+)/g)];
 
     for (const pidMatch of userCol.matchAll(/pid=(\d+)(?=[,\s)])/g)) {
       const pid = parseInt(pidMatch[1], 10);
@@ -264,6 +263,7 @@ function parseSsOutput(output: string, filterFn: (port: number) => boolean): Por
       if (seen.has(key)) continue;
 
       seen.add(key);
+      const processName = processNames.find((match) => match[2] === pidMatch[1])?.[1] ?? "unknown";
       rawEntries.push({ port, pid, process: processName });
     }
   }

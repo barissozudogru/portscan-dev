@@ -15,6 +15,14 @@ async function loadProcessInfoForTest() {
   return module.getProcessesInfoForTest;
 }
 
+async function loadSsParserForTest() {
+  const source = fs.readFileSync(new URL("../dist/index.js", import.meta.url), "utf8");
+  const module = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(
+    `${source}\nexport { parseSsOutput as parseSsOutputForTest };`
+  )}`);
+  return module.parseSsOutputForTest;
+}
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
@@ -54,6 +62,22 @@ test("the 3000-9999 dev range is covered", () => {
 
 test("invalid fractional ports are not classified as development ports", () => {
   assert.equal(isDevPort(3000.5), false);
+});
+
+test("ss keeps the process name matched to each shared-socket pid", async () => {
+  const parseSsOutput = await loadSsParserForTest();
+  const output = [
+    "State Recv-Q Send-Q Local Address:Port Peer Address:Port Process",
+    'LISTEN 0 128 127.0.0.1:3000 0.0.0.0:* users:(("node",pid=456,fd=20),("bun",pid=789,fd=21))',
+  ].join("\n");
+
+  assert.deepEqual(
+    parseSsOutput(output, () => true).map(({ pid, process }) => ({ pid, process })),
+    [
+      { pid: 456, process: "node" },
+      { pid: 789, process: "bun" },
+    ]
+  );
 });
 
 test("well-known service ports outside the range are covered", () => {
