@@ -80,6 +80,16 @@ test("ss keeps the process name matched to each shared-socket pid", async () => 
   );
 });
 
+test("ss ignores listener ports outside the TCP port range", async () => {
+  const parseSsOutput = await loadSsParserForTest();
+  const output = [
+    "State Recv-Q Send-Q Local Address:Port Peer Address:Port Process",
+    'LISTEN 0 128 127.0.0.1:65536 0.0.0.0:* users:(("node",pid=456,fd=20))',
+  ].join("\n");
+
+  assert.deepEqual(parseSsOutput(output, () => true), []);
+});
+
 test("well-known service ports outside the range are covered", () => {
   for (const p of [1433, 1521, 2375, 2376, 5672, 11211, 11434, 15672, 27017]) {
     assert.equal(isDevPort(p), true, `port ${p} should be scanned`);
