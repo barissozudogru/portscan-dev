@@ -203,7 +203,7 @@ function parseLsofOutput(output: string, filterFn: (port: number) => boolean): P
     if (!portMatch) continue;
 
     const port = parseInt(portMatch[1], 10);
-    if (isNaN(port) || !filterFn(port)) continue;
+    if (!Number.isInteger(port) || port < 1 || port > 65535 || !filterFn(port)) continue;
 
     const key = `${port}:${pid}`;
     if (seen.has(key)) continue;
@@ -249,7 +249,7 @@ function parseSsOutput(output: string, filterFn: (port: number) => boolean): Por
     if (!portMatch) continue;
 
     const port = parseInt(portMatch[1], 10);
-    if (isNaN(port) || !filterFn(port)) continue;
+    if (!Number.isInteger(port) || port < 1 || port > 65535 || !filterFn(port)) continue;
 
     const userCol = parts.slice(5).join(" ");
     const processNames = [...userCol.matchAll(/\("([^"]+)",pid=(\d+)/g)];
