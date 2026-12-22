@@ -127,7 +127,8 @@ function parseArgs(argv: string[]): ParsedArgs {
         }
       }
       if (invalidPorts.length > 0) {
-        console.error(`Invalid port number(s): ${invalidPorts.join(", ")}. Use integers between 1 and 65535, e.g. --kill 3000 or --kill 3000,8080`);
+        const displayedInvalidPorts = invalidPorts.map((port) => port || "<empty>");
+        console.error(`Invalid port number(s): ${displayedInvalidPorts.join(", ")}. Use integers between 1 and 65535, e.g. --kill 3000 or --kill 3000,8080`);
         process.exit(1);
       }
       result.kill = parsedPorts;
