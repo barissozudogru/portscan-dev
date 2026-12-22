@@ -584,6 +584,19 @@ test("CLI accepts every signal exposed by Node", () => {
   }
 });
 
+test("CLI names empty and whitespace kill tokens in its validation error", () => {
+  for (const value of ["3000,", "3000,,4000", ",", " "]) {
+    const result = spawnSync(process.execPath, ["dist/cli.js", "--kill", value], {
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 1, `${JSON.stringify(value)}: stdout: ${result.stdout}\nstderr: ${result.stderr}`);
+    assert.match(result.stderr, /Invalid port number\(s\):/);
+    assert.match(result.stderr, /<empty>/);
+    assert.doesNotMatch(result.stderr, /: \\. Use integers/);
+  }
+});
+
 test("repeated kill options are rejected instead of dropping the first target", () => {
   const result = spawnSync(process.execPath, ["dist/cli.js", "--kill", "3000", "--kill", "4000"], {
     encoding: "utf8",
